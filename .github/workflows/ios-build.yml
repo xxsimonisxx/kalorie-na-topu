@@ -41,6 +41,8 @@ jobs:
             -p:EnableCodeSigning=false \
             -p:CodesignRequireProvisioningProfile=false \
             -p:CodesignKey="" \
+            -p:CheckEolWorkloads=false \
+            -p:CheckEolTargetFramework=false \
             -p:ArchiveOnBuild=false
 
       - name: Package Payload into KalorieApp-unsigned.ipa
