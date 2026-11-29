@@ -1,4 +1,4 @@
-          name: Build unsigned iOS IPA
+name: Build unsigned iOS IPA
 
 on:
   push:
@@ -43,7 +43,10 @@ jobs:
           set -eu
           PROJECT_DIR="$(dirname "$CSPROJ")"
           APP_PATH="$(find "$PROJECT_DIR/bin/$CONFIG/$TFM" -type d -name '*.app' 2>/dev/null | sort | head -n 1)"
-          if [ -z "$APP_PATH" ]; then exit 1; fi
+          if [ -z "$APP_PATH" ]; then
+            echo "::error::No .app bundle found"
+            exit 1
+          fi
           rm -rf Payload KalorieApp-unsigned.ipa
           mkdir -p Payload
           cp -R "$APP_PATH" Payload/
