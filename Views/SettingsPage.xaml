@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="KalorieApp.Views.SettingsPage"
+             Title="Víc"
+             BackgroundColor="{StaticResource Bg}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="14">
+
+            <Label Text="Tvůj cíl a parametry" FontSize="22" FontAttributes="Bold"
+                   TextColor="{StaticResource TextPrimary}" />
+
+            <Border BackgroundColor="{StaticResource Card}" StrokeThickness="0" Padding="16">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="16" />
+                </Border.StrokeShape>
+                <VerticalStackLayout Spacing="12">
+
+                    <Label Text="Pohlaví" FontSize="13" TextColor="{StaticResource TextMuted}" />
+                    <Picker x:Name="SexPicker" TextColor="{StaticResource TextPrimary}" TitleColor="{StaticResource TextMuted}">
+                        <Picker.Items>
+                            <x:String>Muž</x:String>
+                            <x:String>Žena</x:String>
+                        </Picker.Items>
+                    </Picker>
+
+                    <Label Text="Rok narození" FontSize="13" TextColor="{StaticResource TextMuted}" />
+                    <Entry x:Name="BirthYearEntry" Keyboard="Numeric" TextColor="{StaticResource TextPrimary}" />
+
+                    <Label Text="Výška (cm)" FontSize="13" TextColor="{StaticResource TextMuted}" />
+                    <Entry x:Name="HeightEntry" Keyboard="Numeric" TextColor="{StaticResource TextPrimary}" />
+
+                    <Label Text="Váha (kg)" FontSize="13" TextColor="{StaticResource TextMuted}" />
+                    <Entry x:Name="WeightEntry" Keyboard="Numeric" TextColor="{StaticResource TextPrimary}" />
+
+                    <Label Text="Cílová váha (kg)" FontSize="13" TextColor="{StaticResource TextMuted}" />
+                    <Entry x:Name="GoalWeightEntry" Keyboard="Numeric" TextColor="{StaticResource TextPrimary}" />
+
+                    <Label Text="Cíl" FontSize="13" TextColor="{StaticResource TextMuted}" />
+                    <Picker x:Name="GoalPicker" TextColor="{StaticResource TextPrimary}">
+                        <Picker.Items>
+                            <x:String>Zhubnout</x:String>
+                            <x:String>Udržet</x:String>
+                            <x:String>Nabrat</x:String>
+                        </Picker.Items>
+                    </Picker>
+
+                    <Label Text="Aktivita" FontSize="13" TextColor="{StaticResource TextMuted}" />
+                    <Picker x:Name="ActivityPicker" TextColor="{StaticResource TextPrimary}">
+                        <Picker.Items>
+                            <x:String>Sedavá</x:String>
+                            <x:String>Lehká</x:String>
+                            <x:String>Střední</x:String>
+                            <x:String>Vysoká</x:String>
+                            <x:String>Velmi vysoká</x:String>
+                        </Picker.Items>
+                    </Picker>
+
+                    <Label Text="Denní cíl vody (ml)" FontSize="13" TextColor="{StaticResource TextMuted}" />
+                    <Entry x:Name="WaterTargetEntry" Keyboard="Numeric" TextColor="{StaticResource TextPrimary}" />
+
+                    <Button Text="Uložit" Clicked="OnSave"
+                            BackgroundColor="{StaticResource Green}" TextColor="#0E0F12" Margin="0,8,0,0" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border BackgroundColor="{StaticResource CardAlt}" StrokeThickness="0" Padding="16">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="16" />
+                </Border.StrokeShape>
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Vypočtený denní cíl" FontSize="14" FontAttributes="Bold"
+                           TextColor="{StaticResource TextPrimary}" />
+                    <Label x:Name="TargetLabel" Text="—" FontSize="13" TextColor="{StaticResource TextMuted}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Connections & AI -->
+            <Border BackgroundColor="{StaticResource Card}" StrokeThickness="0" Padding="16">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="16" />
+                </Border.StrokeShape>
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Propojení a AI" FontSize="15" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" />
+
+                    <Label Text="AI klíč (Anthropic) — pro rozpoznání jídla z fotky" FontSize="13" TextColor="{StaticResource TextMuted}" />
+                    <Entry x:Name="AiKeyEntry" IsPassword="True" Placeholder="sk-ant-…"
+                           TextColor="{StaticResource TextPrimary}" PlaceholderColor="{StaticResource TextMuted}" />
+                    <Button Text="Uložit AI klíč" Clicked="OnSaveKey"
+                            BackgroundColor="{StaticResource CardAlt}" TextColor="{StaticResource TextPrimary}" />
+
+                    <BoxView HeightRequest="1" Color="{StaticResource Track}" Margin="0,4" />
+
+                    <Label Text="Apple Health (aktivní kalorie, váha, kroky — jen na iPhonu)"
+                           FontSize="13" TextColor="{StaticResource TextMuted}" />
+                    <Button Text="Připojit Apple Health" Clicked="OnConnectHealth"
+                            BackgroundColor="{StaticResource CardAlt}" TextColor="{StaticResource TextPrimary}" />
+                    <Label x:Name="HealthStatus" Text="" FontSize="12" TextColor="{StaticResource TextMuted}" />
+
+                    <BoxView HeightRequest="1" Color="{StaticResource Track}" Margin="0,4" />
+
+                    <Label Text="Záloha deníku (data jsou jen v tomto zařízení)" FontSize="13" TextColor="{StaticResource TextMuted}" />
+                    <Button Text="Zálohovat data (JSON)" Clicked="OnExport"
+                            BackgroundColor="{StaticResource CardAlt}" TextColor="{StaticResource TextPrimary}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="Propojení s WHOOP/Garmin jde přes Apple Health; volba české databáze potravin přijde později."
+                   FontSize="11" TextColor="{StaticResource TextMuted}" Margin="4,0,4,20" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

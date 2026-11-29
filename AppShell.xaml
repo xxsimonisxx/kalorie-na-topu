@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="KalorieApp.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:views="clr-namespace:KalorieApp.Views"
+    Shell.FlyoutBehavior="Disabled"
+    Title="Kalorie">
+
+    <TabBar>
+        <ShellContent Title="Přehled"
+                      ContentTemplate="{DataTemplate views:DashboardPage}"
+                      Route="dashboard" />
+        <ShellContent Title="Pokrok"
+                      ContentTemplate="{DataTemplate views:ProgressPage}"
+                      Route="progress" />
+        <ShellContent Title="Jídla"
+                      ContentTemplate="{DataTemplate views:MealsPage}"
+                      Route="meals" />
+        <ShellContent Title="Víc"
+                      ContentTemplate="{DataTemplate views:SettingsPage}"
+                      Route="settings" />
+    </TabBar>
+</Shell>

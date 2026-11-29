@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="KalorieApp.Views.DashboardPage"
+             x:Name="Root"
+             Title="Přehled"
+             BackgroundColor="{StaticResource Bg}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="16">
+
+            <!-- Header: brand + day navigator -->
+            <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
+                <Label Grid.Column="0" Text="Kalorie" FontSize="24" FontAttributes="Bold"
+                       TextColor="{StaticResource TextPrimary}" VerticalOptions="Center" />
+                <HorizontalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
+                    <Button Text="◀" Clicked="OnPrevDay" WidthRequest="40" Padding="0"
+                            BackgroundColor="{StaticResource Card}" TextColor="{StaticResource TextPrimary}" />
+                    <Label Text="{Binding DateLabel}" FontSize="16" FontAttributes="Bold" WidthRequest="70"
+                           HorizontalTextAlignment="Center" VerticalTextAlignment="Center"
+                           TextColor="{StaticResource TextPrimary}" />
+                    <Button Text="▶" Clicked="OnNextDay" WidthRequest="40" Padding="0"
+                            BackgroundColor="{StaticResource Card}" TextColor="{StaticResource TextPrimary}" />
+                    <Button Text="Dnes" Clicked="OnToday" Padding="10,0"
+                            BackgroundColor="{StaticResource Green}" TextColor="#0E0F12" />
+                </HorizontalStackLayout>
+            </Grid>
+
+            <!-- Week strip -->
+            <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                <HorizontalStackLayout Spacing="6" HorizontalOptions="Center"
+                                       BindableLayout.ItemsSource="{Binding WeekDays}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate>
+                            <Border WidthRequest="42" Padding="0,8" Stroke="Transparent" StrokeThickness="2"
+                                    BackgroundColor="{StaticResource CardAlt}">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="12" />
+                                </Border.StrokeShape>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnDayTapped" />
+                                </Border.GestureRecognizers>
+                                <VerticalStackLayout Spacing="2">
+                                    <Label Text="{Binding DayName}" FontSize="11" HorizontalTextAlignment="Center"
+                                           TextColor="{StaticResource TextMuted}" />
+                                    <Label Text="{Binding DayNum}" FontSize="15" FontAttributes="Bold"
+                                           HorizontalTextAlignment="Center" TextColor="{StaticResource TextPrimary}">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                                                <Setter Property="TextColor" Value="{StaticResource Gold}" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                </VerticalStackLayout>
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                        <Setter Property="Stroke" Value="{StaticResource Gold}" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </HorizontalStackLayout>
+            </ScrollView>
+
+            <!-- Ring + side stats -->
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Margin="0,8">
+                <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="2">
+                    <Label Text="{Binding EatenKcal}" FontSize="20" FontAttributes="Bold"
+                           TextColor="{StaticResource Gold}" HorizontalTextAlignment="Center" />
+                    <Label Text="Snědeno" FontSize="12" TextColor="{StaticResource TextMuted}"
+                           HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+
+                <Grid Grid.Column="1" HeightRequest="190" WidthRequest="190" HorizontalOptions="Center">
+                    <GraphicsView x:Name="RingView" />
+                    <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center"
+                                         InputTransparent="True" Spacing="0">
+                        <Label Text="{Binding EatenKcal}" FontSize="34" FontAttributes="Bold"
+                               TextColor="{StaticResource TextPrimary}" HorizontalTextAlignment="Center" />
+                        <Label Text="{Binding GoalLabel}" FontSize="14" TextColor="{StaticResource TextMuted}"
+                               HorizontalTextAlignment="Center" />
+                        <Border BackgroundColor="{StaticResource Gold}" Margin="0,6,0,0"
+                                StrokeThickness="0" HorizontalOptions="Center" Padding="10,2">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="10" />
+                            </Border.StrokeShape>
+                            <Label Text="{Binding PercentEaten, StringFormat='{0} %'}" FontSize="13"
+                                   FontAttributes="Bold" TextColor="#0E0F12" />
+                        </Border>
+                    </VerticalStackLayout>
+                </Grid>
+
+                <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="2">
+                    <Label Text="{Binding ActivityKcal}" FontSize="20" FontAttributes="Bold"
+                           TextColor="{StaticResource Green}" HorizontalTextAlignment="Center" />
+                    <Label Text="Aktivita" FontSize="12" TextColor="{StaticResource TextMuted}"
+                           HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </Grid>
+
+            <!-- Quick actions -->
+            <Border BackgroundColor="{StaticResource Card}" StrokeThickness="0" Padding="8">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="16" />
+                </Border.StrokeShape>
+                <Grid ColumnDefinitions="*,*,*,*,*">
+                    <Button Grid.Column="0" Text="＋" FontSize="20" Clicked="OnAddFood"
+                            BackgroundColor="Transparent" TextColor="{StaticResource Green}" />
+                    <Button Grid.Column="1" Text="▮▮▮" FontSize="16" Clicked="OnAddFood"
+                            BackgroundColor="Transparent" TextColor="{StaticResource TextPrimary}" />
+                    <Button Grid.Column="2" Text="🎤" FontSize="18" Clicked="OnQuickAction"
+                            BackgroundColor="Transparent" TextColor="{StaticResource TextPrimary}" />
+                    <Button Grid.Column="3" Text="📷" FontSize="18" Clicked="OnPhoto"
+                            BackgroundColor="Transparent" TextColor="{StaticResource TextPrimary}" />
+                    <Button Grid.Column="4" Text="🏃" FontSize="18" Clicked="OnQuickAction"
+                            BackgroundColor="Transparent" TextColor="{StaticResource TextPrimary}" />
+                </Grid>
+            </Border>
+
+            <!-- Macros -->
+            <Border BackgroundColor="{StaticResource Card}" StrokeThickness="0" Padding="16">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="16" />
+                </Border.StrokeShape>
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Živiny" FontSize="16" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" />
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                        <VerticalStackLayout Grid.Column="0" Spacing="4">
+                            <Label Text="Bílkoviny" FontSize="13" TextColor="{StaticResource TextMuted}" />
+                            <Label Text="{Binding ProteinLabel}" FontSize="14" FontAttributes="Bold"
+                                   TextColor="{StaticResource TextPrimary}" />
+                            <ProgressBar Progress="{Binding ProteinProgress}" ProgressColor="{StaticResource Gold}" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1" Spacing="4">
+                            <Label Text="Sacharidy" FontSize="13" TextColor="{StaticResource TextMuted}" />
+                            <Label Text="{Binding CarbsLabel}" FontSize="14" FontAttributes="Bold"
+                                   TextColor="{StaticResource TextPrimary}" />
+                            <ProgressBar Progress="{Binding CarbsProgress}" ProgressColor="{StaticResource OrangeWeight}" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="2" Spacing="4">
+                            <Label Text="Tuky" FontSize="13" TextColor="{StaticResource TextMuted}" />
+                            <Label Text="{Binding FatLabel}" FontSize="14" FontAttributes="Bold"
+                                   TextColor="{StaticResource TextPrimary}" />
+                            <ProgressBar Progress="{Binding FatProgress}" ProgressColor="{StaticResource Green}" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Water -->
+            <Border BackgroundColor="{StaticResource Card}" StrokeThickness="0" Padding="16">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="16" />
+                </Border.StrokeShape>
+                <VerticalStackLayout Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Grid.Column="0" Text="💧 Pitný režim" FontSize="16" FontAttributes="Bold"
+                               TextColor="{StaticResource TextPrimary}" />
+                        <Label Grid.Column="1" Text="{Binding WaterLabel}" FontSize="14"
+                               TextColor="{StaticResource Blue}" VerticalOptions="Center" />
+                    </Grid>
+                    <ProgressBar Progress="{Binding WaterProgress}" ProgressColor="{StaticResource Blue}" />
+                    <HorizontalStackLayout Spacing="8">
+                        <Button Text="+2,5 dl" Clicked="OnAddWater" CommandParameter="250"
+                                BackgroundColor="{StaticResource CardAlt}" TextColor="{StaticResource TextPrimary}" />
+                        <Button Text="+5 dl" Clicked="OnAddWater" CommandParameter="500"
+                                BackgroundColor="{StaticResource CardAlt}" TextColor="{StaticResource TextPrimary}" />
+                        <Button Text="−2,5 dl" Clicked="OnAddWater" CommandParameter="-250"
+                                BackgroundColor="{StaticResource CardAlt}" TextColor="{StaticResource TextMuted}" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Meals -->
+            <Label Text="Jídelníček" FontSize="16" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" />
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Meals}" Spacing="10">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate>
+                        <Border BackgroundColor="{StaticResource Card}" StrokeThickness="0" Padding="14">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="14" />
+                            </Border.StrokeShape>
+                            <VerticalStackLayout Spacing="8">
+                                <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="6">
+                                    <Label Grid.Column="0" Text="{Binding Emoji}" FontSize="18" VerticalOptions="Center" />
+                                    <Label Grid.Column="1" Text="{Binding Title}" FontSize="15" FontAttributes="Bold"
+                                           Margin="8,0,0,0" VerticalOptions="Center" TextColor="{StaticResource TextPrimary}" />
+                                    <Label Grid.Column="2" Text="{Binding KcalLabel}" FontSize="14"
+                                           TextColor="{StaticResource Gold}" VerticalOptions="Center" />
+                                    <Button Grid.Column="3" Text="⟳" FontSize="16" Padding="6,0" Clicked="OnRepeatMeal"
+                                            BackgroundColor="Transparent" TextColor="{StaticResource TextMuted}"
+                                            VerticalOptions="Center" />
+                                </Grid>
+                                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Entries}" Spacing="2">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid ColumnDefinitions="*,Auto" Padding="26,2,0,2">
+                                                <Grid.GestureRecognizers>
+                                                    <TapGestureRecognizer Tapped="OnEntryTapped" />
+                                                </Grid.GestureRecognizers>
+                                                <Label Grid.Column="0" Text="{Binding Name}" FontSize="13"
+                                                       TextColor="{StaticResource TextPrimary}" />
+                                                <Label Grid.Column="1" Text="{Binding Display}" FontSize="12"
+                                                       TextColor="{StaticResource TextMuted}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <Label Text="Tip: klepnutím na položku jídla ji smažeš. Zelené ＋ přidá jídlo (zatím ze seedované databáze)."
+                   FontSize="11" TextColor="{StaticResource TextMuted}" Margin="4,0,4,20" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

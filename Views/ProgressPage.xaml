@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="KalorieApp.Views.ProgressPage"
+             Title="Pokrok"
+             BackgroundColor="{StaticResource Bg}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="16">
+
+            <Label Text="Tělesná hmotnost" FontSize="22" FontAttributes="Bold"
+                   TextColor="{StaticResource TextPrimary}" />
+
+            <!-- Weight card -->
+            <Border BackgroundColor="{StaticResource OrangeWeight}" StrokeThickness="0" Padding="18">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="16" />
+                </Border.StrokeShape>
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                    <Label Grid.Row="0" Grid.Column="0" Text="Váha" FontSize="14" TextColor="#1A1203" />
+                    <Label Grid.Row="1" Grid.Column="0" x:Name="CurrentWeightLabel" Text="— kg"
+                           FontSize="30" FontAttributes="Bold" TextColor="#1A1203" />
+                    <Label Grid.Row="1" Grid.Column="1" x:Name="GoalWeightLabel" Text="cíl — kg"
+                           FontSize="14" TextColor="#1A1203" VerticalOptions="End" />
+                </Grid>
+            </Border>
+
+            <Button Text="Zaznamenat váhu" Clicked="OnRecordWeight"
+                    BackgroundColor="{StaticResource Green}" TextColor="#0E0F12" />
+
+            <Label Text="Historie" FontSize="16" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" />
+            <CollectionView x:Name="WeightList" EmptyView="Zatím žádný záznam.">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border BackgroundColor="{StaticResource Card}" StrokeThickness="0" Padding="12" Margin="0,0,0,8">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="12" />
+                            </Border.StrokeShape>
+                            <Label Text="{Binding Display}" FontSize="14" TextColor="{StaticResource TextPrimary}" />
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <Border BackgroundColor="{StaticResource Card}" StrokeThickness="0" Padding="14">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="14" />
+                </Border.StrokeShape>
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Váha (kg)" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" />
+                    <GraphicsView x:Name="WeightChart" HeightRequest="170" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border BackgroundColor="{StaticResource Card}" StrokeThickness="0" Padding="14">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="14" />
+                </Border.StrokeShape>
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Příjem energie — 7 dní (kcal)" FontSize="14" FontAttributes="Bold"
+                           TextColor="{StaticResource TextPrimary}" />
+                    <GraphicsView x:Name="EnergyChart" HeightRequest="170" />
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

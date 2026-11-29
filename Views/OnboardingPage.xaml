@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="KalorieApp.Views.OnboardingPage"
+             Title="Vítej"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{StaticResource Bg}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="14">
+
+            <Label Text="Kalorie" FontSize="30" FontAttributes="Bold" TextColor="{StaticResource Gold}" Margin="0,16,0,0" />
+            <Label Text="Nastav si pár údajů a spočítám ti denní cíl kalorií a makroživin."
+                   FontSize="14" TextColor="{StaticResource TextMuted}" />
+
+            <Border BackgroundColor="{StaticResource Card}" StrokeThickness="0" Padding="16">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="16" />
+                </Border.StrokeShape>
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Pohlaví" FontSize="13" TextColor="{StaticResource TextMuted}" />
+                    <Picker x:Name="SexPicker" TextColor="{StaticResource TextPrimary}">
+                        <Picker.Items>
+                            <x:String>Muž</x:String>
+                            <x:String>Žena</x:String>
+                        </Picker.Items>
+                    </Picker>
+
+                    <Label Text="Rok narození" FontSize="13" TextColor="{StaticResource TextMuted}" />
+                    <Entry x:Name="BirthYearEntry" Keyboard="Numeric" TextColor="{StaticResource TextPrimary}" />
+
+                    <Label Text="Výška (cm)" FontSize="13" TextColor="{StaticResource TextMuted}" />
+                    <Entry x:Name="HeightEntry" Keyboard="Numeric" TextColor="{StaticResource TextPrimary}" />
+
+                    <Label Text="Váha (kg)" FontSize="13" TextColor="{StaticResource TextMuted}" />
+                    <Entry x:Name="WeightEntry" Keyboard="Numeric" TextColor="{StaticResource TextPrimary}" />
+
+                    <Label Text="Cílová váha (kg)" FontSize="13" TextColor="{StaticResource TextMuted}" />
+                    <Entry x:Name="GoalWeightEntry" Keyboard="Numeric" TextColor="{StaticResource TextPrimary}" />
+
+                    <Label Text="Cíl" FontSize="13" TextColor="{StaticResource TextMuted}" />
+                    <Picker x:Name="GoalPicker" TextColor="{StaticResource TextPrimary}">
+                        <Picker.Items>
+                            <x:String>Zhubnout</x:String>
+                            <x:String>Udržet</x:String>
+                            <x:String>Nabrat</x:String>
+                        </Picker.Items>
+                    </Picker>
+
+                    <Label Text="Aktivita" FontSize="13" TextColor="{StaticResource TextMuted}" />
+                    <Picker x:Name="ActivityPicker" TextColor="{StaticResource TextPrimary}">
+                        <Picker.Items>
+                            <x:String>Sedavá</x:String>
+                            <x:String>Lehká</x:String>
+                            <x:String>Střední</x:String>
+                            <x:String>Vysoká</x:String>
+                            <x:String>Velmi vysoká</x:String>
+                        </Picker.Items>
+                    </Picker>
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="Spustit aplikaci" Clicked="OnStart"
+                    BackgroundColor="{StaticResource Green}" TextColor="#0E0F12" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
