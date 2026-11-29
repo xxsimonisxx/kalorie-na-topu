@@ -36,7 +36,7 @@ public sealed class HealthService : IHealthService
             QuantityType(HKQuantityTypeIdentifier.DietaryEnergyConsumed));
 
         var tcs = new TaskCompletionSource<bool>();
-        _store.RequestAuthorization(toShare, toRead, (success, error) =>
+        _store.RequestAuthorizationToShare(toShare, toRead, (success, error) =>
             tcs.TrySetResult(success && error is null));
         return tcs.Task;
     }
