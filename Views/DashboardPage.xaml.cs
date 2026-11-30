@@ -93,7 +93,13 @@ public partial class DashboardPage : ContentPage
 	private async void OnAddFood(object? sender, EventArgs e)
 	{
 		// Open the full add-food screen (search + Open Food Facts + barcode).
-		await Shell.Current.GoToAsync($"addfood?meal={(int)MealType.Breakfast}");
+		await Shell.Current.GoToAsync($"addfood?meal={(int)MealType.Breakfast}&date={_vm.SelectedDate:yyyy-MM-dd}");
+	}
+
+	private async void OnComposeMeal(object? sender, EventArgs e)
+	{
+		// Build a whole meal (main + side) and log it at once, for the viewed day.
+		await Shell.Current.GoToAsync($"mealbuilder?meal={(int)MealType.Lunch}&date={_vm.SelectedDate:yyyy-MM-dd}");
 	}
 
 	private async void OnQuickAction(object? sender, EventArgs e)

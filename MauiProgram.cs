@@ -38,6 +38,7 @@ public static class MauiProgram
 		builder.Services.AddTransient<MealsPage>();
 		builder.Services.AddTransient<SettingsPage>();
 		builder.Services.AddTransient<AddFoodPage>();
+		builder.Services.AddTransient<MealBuilderPage>();
 		builder.Services.AddTransient<OnboardingPage>();
 
 #if DEBUG

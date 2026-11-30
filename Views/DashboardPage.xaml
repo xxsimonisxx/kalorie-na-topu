@@ -107,7 +107,7 @@
                 <Grid ColumnDefinitions="*,*,*,*,*">
                     <Button Grid.Column="0" Text="＋" FontSize="20" Clicked="OnAddFood"
                             BackgroundColor="Transparent" TextColor="{StaticResource Green}" />
-                    <Button Grid.Column="1" Text="▮▮▮" FontSize="16" Clicked="OnAddFood"
+                    <Button Grid.Column="1" Text="🍽️" FontSize="18" Clicked="OnComposeMeal"
                             BackgroundColor="Transparent" TextColor="{StaticResource TextPrimary}" />
                     <Button Grid.Column="2" Text="🎤" FontSize="18" Clicked="OnQuickAction"
                             BackgroundColor="Transparent" TextColor="{StaticResource TextPrimary}" />

@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="KalorieApp.Views.MealBuilderPage"
+             Title="Složit jídlo"
+             BackgroundColor="{StaticResource Bg}">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,190,Auto,*,Auto" Padding="16" RowSpacing="10">
+
+        <!-- Chod + datum -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <Grid Grid.Column="0" ColumnDefinitions="Auto,*" ColumnSpacing="8" VerticalOptions="Center">
+                <Label Grid.Column="0" Text="Chod:" VerticalOptions="Center"
+                       FontSize="14" TextColor="{StaticResource TextMuted}" />
+                <Picker Grid.Column="1" x:Name="MealPicker" TextColor="{StaticResource TextPrimary}">
+                    <Picker.Items>
+                        <x:String>Snídaně</x:String>
+                        <x:String>Dopolední svačina</x:String>
+                        <x:String>Oběd</x:String>
+                        <x:String>Odpolední svačina</x:String>
+                        <x:String>Večeře</x:String>
+                        <x:String>Druhá večeře</x:String>
+                    </Picker.Items>
+                </Picker>
+            </Grid>
+            <DatePicker Grid.Column="1" x:Name="DayPicker" Format="dd.MM." TextColor="{StaticResource TextPrimary}" />
+        </Grid>
+
+        <!-- Načíst uloženou sestavu -->
+        <Button Grid.Row="1" Text="📂 Moje sestavy" Clicked="OnLoadTemplate"
+                BackgroundColor="{StaticResource Card}" TextColor="{StaticResource TextPrimary}" />
+
+        <!-- Hledání jídla -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <SearchBar Grid.Column="0" x:Name="Search" Placeholder="Přidat jídlo / přílohu…"
+                       TextChanged="OnSearchChanged" SearchButtonPressed="OnSearchButton"
+                       TextColor="{StaticResource TextPrimary}" PlaceholderColor="{StaticResource TextMuted}" />
+            <ActivityIndicator Grid.Column="1" x:Name="Busy" IsRunning="False" IsVisible="False"
+                               Color="{StaticResource Gold}" VerticalOptions="Center" />
+        </Grid>
+
+        <!-- Výsledky hledání (ťukni = přidat do sestavy) -->
+        <CollectionView Grid.Row="3" x:Name="Results"
+                        EmptyView="Napiš název jídla — hledá se v databázi i online.">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Grid Padding="12,10" ColumnDefinitions="*,Auto">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnResultTapped" />
+                        </Grid.GestureRecognizers>
+                        <VerticalStackLayout Grid.Column="0" Spacing="1">
+                            <Label Text="{Binding Name}" FontSize="14" FontAttributes="Bold"
+                                   TextColor="{StaticResource TextPrimary}" />
+                            <Label Text="{Binding Summary}" FontSize="11" TextColor="{StaticResource TextMuted}" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="1" Text="＋" FontSize="18" TextColor="{StaticResource Green}"
+                               VerticalOptions="Center" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Součet sestavy -->
+        <Border Grid.Row="4" BackgroundColor="{StaticResource Card}" StrokeThickness="0" Padding="14,10">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="12" />
+            </Border.StrokeShape>
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Grid.Column="0" x:Name="TotalLabel" Text="Sestava je prázdná"
+                       FontSize="15" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}"
+                       VerticalOptions="Center" />
+                <Label Grid.Column="1" x:Name="MacroLabel" Text=""
+                       FontSize="12" TextColor="{StaticResource TextMuted}" VerticalOptions="Center" />
+            </Grid>
+        </Border>
+
+        <!-- Položky sestavy (ťukni = odebrat) -->
+        <CollectionView Grid.Row="5" x:Name="Basket"
+                        EmptyView="Přidej hlavní jídlo a přílohu z hledání nahoře.">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border BackgroundColor="{StaticResource CardAlt}" StrokeThickness="0" Padding="14" Margin="0,0,0,8">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12" />
+                        </Border.StrokeShape>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnBasketTapped" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="*,Auto">
+                            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                <Label Text="{Binding Name}" FontSize="15" FontAttributes="Bold"
+                                       TextColor="{StaticResource TextPrimary}" />
+                                <Label Text="{Binding Display}" FontSize="12" TextColor="{StaticResource TextMuted}" />
+                            </VerticalStackLayout>
+                            <Label Grid.Column="1" Text="✕" FontSize="16" TextColor="{StaticResource TextMuted}"
+                                   VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Akce -->
+        <Grid Grid.Row="6" ColumnDefinitions="*,*" ColumnSpacing="8">
+            <Button Grid.Column="0" Text="💾 Uložit sestavu" Clicked="OnSaveTemplate"
+                    BackgroundColor="{StaticResource Card}" TextColor="{StaticResource TextPrimary}" />
+            <Button Grid.Column="1" Text="Přidat do deníku" Clicked="OnLogToDiary"
+                    BackgroundColor="{StaticResource Green}" TextColor="#10210A" />
+        </Grid>
+    </Grid>
+</ContentPage>

@@ -6,13 +6,27 @@ using KalorieApp.Services;
 namespace KalorieApp.Views;
 
 [QueryProperty(nameof(Meal), "meal")]
+[QueryProperty(nameof(DateIso), "date")]
 public partial class AddFoodPage : ContentPage
 {
 	private readonly Database _db;
 	private readonly OpenFoodFactsService _off;
 	private readonly ObservableCollection<FoodItem> _results = new();
+	private CancellationTokenSource? _searchCts;
 
 	public int Meal { get; set; }
+
+	private DateTime _date = DateTime.Today;
+	public string? DateIso
+	{
+		set
+		{
+			if (!string.IsNullOrWhiteSpace(value)
+				&& DateTime.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture,
+					DateTimeStyles.None, out var d))
+				_date = d.Date;
+		}
+	}
 
 	public AddFoodPage(Database db, OpenFoodFactsService off)
 	{
@@ -41,10 +55,43 @@ public partial class AddFoodPage : ContentPage
 		foreach (var f in foods) _results.Add(f);
 	}
 
+	// As you type: filter the local DB instantly, then (debounced) pull matches from
+	// Open Food Facts and append the ones not already shown — no separate button needed.
 	private async void OnSearchChanged(object? sender, TextChangedEventArgs e)
 	{
-		// Local filter as you type (instant, offline).
-		await ShowLocalAsync(e.NewTextValue);
+		var query = e.NewTextValue?.Trim() ?? "";
+		await ShowLocalAsync(query);
+
+		_searchCts?.Cancel();
+		if (query.Length < 2)
+		{
+			SetBusy(false);
+			return;
+		}
+
+		var cts = new CancellationTokenSource();
+		_searchCts = cts;
+		try
+		{
+			await Task.Delay(450, cts.Token); // debounce fast typing
+			SetBusy(true);
+			var online = await _off.SearchAsync(query, cts.Token);
+			if (cts.Token.IsCancellationRequested) return;
+
+			var seen = new HashSet<string>(_results.Select(r => r.Name), StringComparer.OrdinalIgnoreCase);
+			foreach (var f in online)
+				if (seen.Add(f.Name)) _results.Add(f);
+		}
+		catch (OperationCanceledException) { }
+		catch { }
+		finally
+		{
+			if (_searchCts == cts)
+			{
+				SetBusy(false);
+				_searchCts = null;
+			}
+		}
 	}
 
 	private async void OnOnlineSearch(object? sender, EventArgs e)
@@ -53,6 +100,7 @@ public partial class AddFoodPage : ContentPage
 		if (string.IsNullOrWhiteSpace(q))
 			return;
 
+		_searchCts?.Cancel();
 		SetBusy(true);
 		try
 		{
@@ -131,7 +179,7 @@ public partial class AddFoodPage : ContentPage
 
 		await _db.AddEntryAsync(new FoodEntry
 		{
-			Date = DateTime.Today,
+			Date = _date,
 			Meal = SelectedMeal,
 			Name = item.Name,
 			Grams = grams,

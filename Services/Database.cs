@@ -20,6 +20,8 @@ public class Database
 		await _db.CreateTableAsync<FoodEntry>();
 		await _db.CreateTableAsync<WeightEntry>();
 		await _db.CreateTableAsync<WaterLog>();
+		await _db.CreateTableAsync<MealTemplate>();
+		await _db.CreateTableAsync<MealTemplateItem>();
 
 		await SeedAsync();
 	}
@@ -136,6 +138,41 @@ public class Database
 	{
 		await InitAsync();
 		await _db!.DeleteAsync(f);
+	}
+
+	// ---- Meal templates ("sestavy": saved composite meals) ----
+	public async Task<List<MealTemplate>> GetMealTemplatesAsync()
+	{
+		await InitAsync();
+		return await _db!.Table<MealTemplate>().OrderBy(t => t.Name).ToListAsync();
+	}
+
+	public async Task<List<MealTemplateItem>> GetTemplateItemsAsync(int templateId)
+	{
+		await InitAsync();
+		return await _db!.Table<MealTemplateItem>().Where(i => i.TemplateId == templateId).ToListAsync();
+	}
+
+	public async Task<int> SaveMealTemplateAsync(string name, IEnumerable<MealTemplateItem> items)
+	{
+		await InitAsync();
+		var template = new MealTemplate { Name = name.Trim() };
+		await _db!.InsertAsync(template);
+		var list = items.ToList();
+		foreach (var it in list)
+			it.TemplateId = template.Id;
+		if (list.Count > 0)
+			await _db.InsertAllAsync(list);
+		return template.Id;
+	}
+
+	public async Task DeleteMealTemplateAsync(MealTemplate t)
+	{
+		await InitAsync();
+		var items = await GetTemplateItemsAsync(t.Id);
+		foreach (var it in items)
+			await _db!.DeleteAsync(it);
+		await _db!.DeleteAsync(t);
 	}
 
 	// ---- Weight ----

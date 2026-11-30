@@ -103,4 +103,9 @@ public partial class MealsPage : ContentPage
 			await ReloadAsync(Search.Text);
 		}
 	}
+
+	private async void OnComposeMeal(object? sender, EventArgs e)
+	{
+		await Shell.Current.GoToAsync("mealbuilder");
+	}
 }

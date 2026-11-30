@@ -5,8 +5,10 @@ using KalorieApp.Models;
 namespace KalorieApp.Services;
 
 // Looks up foods in the free Open Food Facts database:
-//  - SearchAsync: by name (branded/packaged products)
-//  - LookupBarcodeAsync: by EAN/barcode
+//  - SearchAsync: by name — uses the new Search-a-licious API (search.openfoodfacts.org).
+//    The legacy cgi/search.pl endpoint is overloaded and returns HTTP 503, which is why
+//    name search used to silently find nothing and forced manual calorie entry.
+//  - LookupBarcodeAsync: by EAN/barcode via the world.openfoodfacts.org v2 product API.
 // Nutrition is normalised to per-100 g FoodItem. Network failures return empty/null (never throw).
 public class OpenFoodFactsService
 {
@@ -16,28 +18,34 @@ public class OpenFoodFactsService
 	{
 		_http = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
 		// Open Food Facts asks every client to identify itself.
-		_http.DefaultRequestHeaders.UserAgent.ParseAdd("KalorieApp/0.1 (personal use)");
+		_http.DefaultRequestHeaders.UserAgent.ParseAdd("KalorieApp/0.2 (personal use)");
 	}
 
-	private const string Fields = "code,product_name,product_name_cs,brands,nutriments";
+	// v2 product API supports the localised product_name_cs field.
+	private const string BarcodeFields = "code,product_name,product_name_cs,brands,nutriments";
+	// Search-a-licious index fields (product_name_cs is not a valid index field there).
+	private const string SearchFields = "code,product_name,brands,nutriments";
 
 	public async Task<List<FoodItem>> SearchAsync(string query, CancellationToken ct = default)
 	{
 		var list = new List<FoodItem>();
 		if (string.IsNullOrWhiteSpace(query)) return list;
 
-		var url = "https://world.openfoodfacts.org/cgi/search.pl?search_simple=1&action=process&json=1&page_size=25"
-				+ $"&fields={Fields}&search_terms={Uri.EscapeDataString(query)}";
+		var url = "https://search.openfoodfacts.org/search?page_size=25"
+				+ $"&fields={SearchFields}"
+				+ $"&q={Uri.EscapeDataString(query.Trim())}";
 		try
 		{
 			using var stream = await _http.GetStreamAsync(url, ct);
 			using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
-			if (doc.RootElement.TryGetProperty("products", out var products) && products.ValueKind == JsonValueKind.Array)
+			// Search-a-licious returns results under "hits".
+			if (doc.RootElement.TryGetProperty("hits", out var hits) && hits.ValueKind == JsonValueKind.Array)
 			{
-				foreach (var p in products.EnumerateArray())
+				foreach (var p in hits.EnumerateArray())
 				{
 					var item = MapProduct(p);
-					if (item is not null) list.Add(item);
+					// A calorie tracker has no use for products with no energy value — skip them.
+					if (item is not null && item.KcalPer100 > 0) list.Add(item);
 				}
 			}
 		}
@@ -54,7 +62,7 @@ public class OpenFoodFactsService
 		var code = new string(barcode.Where(char.IsDigit).ToArray());
 		if (code.Length < 6) return null;
 
-		var url = $"https://world.openfoodfacts.org/api/v2/product/{code}.json?fields={Fields}";
+		var url = $"https://world.openfoodfacts.org/api/v2/product/{code}.json?fields={BarcodeFields}";
 		try
 		{
 			using var stream = await _http.GetStreamAsync(url, ct);
